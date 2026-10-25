@@ -978,12 +978,14 @@ export class AI {
   'Amazon Q' = tNarrow('amazon-q.svg')
   'Amazon CodeWhisperer' = tSquare('Arch_Amazon-CodeWhisperer_16.svg')
   'Amazon Bedrock' = tSquare('Arch_Amazon-Bedrock_16.svg')
+  'Prompt Engineering' = t('project-diagram-solid.svg')
   // AWS has no icon for Bedrock Agents itself: Bedrock's icon with an agent badge, made for this site
   // (so it differs from AgentCore's).
   'Amazon Bedrock Agents' = tSquare('amazon-bedrock-agents.svg')
   'Amazon Bedrock AgentCore' = tSquare('Arch_Amazon-Bedrock-AgentCore_16.svg') // AWS Architecture Icons 2026-07-31
   'Amazon SageMaker' = tSquare('Arch_Amazon-SageMaker_16.svg')
   'Amazon Lex' = tSquare('Arch_Amazon-Lex_16.svg')
+  'Amazon Polly' = tSquare('Arch_Amazon-Polly_16.svg') // text-to-speech
   'Amazon Comprehend' = tSquare('Arch_Amazon-Comprehend_16.svg') // Gewinnen Sie wertvolle Einblicke und Erkenntnisse aus Ihren Textdokumenten
   'Amazon Kendra' = tSquare('Arch_Amazon-Kendra_16.svg')
   'Perplexity.ai' = tNarrow('perplexity-ai.svg')
@@ -1032,6 +1034,7 @@ export class AI {
   Mem0 = tNoIcon() // long-term memory layer for AI agents
   Zep = tNoIcon() // memory/context store for AI agents
   LangGraph = tSquare('langgraph.svg') // LangChain's agent/state-graph orchestration; Simple Icons mark
+  'Amazon Strands Agents' = tNarrow('strands-agents.svg') // AWS's open-source, model-driven agent SDK; mark from strandsagents.com
   'Guardrails AI' = tNoIcon() // output validation/guardrails framework
   'NeMo Guardrails' = tNoIcon() // NVIDIA's LLM guardrails toolkit
 

@@ -57,7 +57,7 @@ export class WorkOrganisationsAndProjectsData {
     // subTitle: '(formerly known as CommerceHub / ChannelAdvisor / DSCO)',
     // TODO: some info that it was e-commerce
     flags: 'es uk us pt',
-    time: ['September 2023', 'September 2026' /* TODO: make months optional */],
+    time: ['September 2023', 'October 2026' /* TODO: make months optional */],
     linkedInRecommendations: 0,
     locations: `Málaga, remote, Madrid`,
     logoFileName: `Rithum/rithum-icon.svg`,
@@ -65,11 +65,14 @@ export class WorkOrganisationsAndProjectsData {
     projects: {
       'AI-based LLM-powered platform for processing of product metadata and categorization': project({
         roles: 'Staff Engineer',
-        description: 'Using #Python and #Amazon_Bedrock with #DynamoDB and #MongoDB and #Django + #TypeScript & #Rust Web App. ' +
-          'Working directly with #CTO and #Senior_Principal_Engineer and other #Staff_Engineer. ' +
+        description: 'Using #Python and #Amazon_Bedrock #Amazon_Bedrock_Agents with #DynamoDB and #MongoDB and #Django + #TypeScript & #Rust Web App. ' +
+          'Working directly with #Senior_Principal_Engineer and other #Staff_Engineer. ' +
           'Working with big brands like #Amazon, Walmart, Adidas, Puma. ' +
-          'Application processed millions of events per day in realtime.',
 
+          "I've implemented an initial prototype from scratch and " + 
+          "after receiving positive feedback from stakeholders, I've productized it for deployment using #Bedrock_Agents, taking into account " +
+          "scalability, maintainability, and performance and adding eval, tracing, #CloudWatch. " +
+          'Application processed millions of events per day in realtime. ', 
         topicsById: {
           'Java': {},
           'Django': {},
@@ -104,10 +107,10 @@ export class WorkOrganisationsAndProjectsData {
           'Amazon SageMaker': {},
           'Amazon Bedrock': {},
           'Amazon Bedrock Agents': {},
+          'Amazon Bedrock AgentCore': {},
           'LangChain': {},
           'LangGraph': {},
-
-          'Amazon Bedrock AgentCore': {},
+          'Amazon Strands Agents': {},
           'Amazon CloudWatch': {},
           // 'Trello': {},
           'WebStorm': {},
@@ -392,6 +395,21 @@ export class WorkOrganisationsAndProjectsData {
     flags: 'pl us gb es',
     time: [2017],
     projects: {
+      'AudioBookMate': {
+        // tagline:
+        description: "Audiobook generation platform",
+        topicsById: {
+          "Next.js": {},
+          "React": {},
+          PostHog: {},
+          'Amazon Bedrock': {},
+          'Amazon Polly': {},
+          'Amazon Bedrock Agents': {},
+          'Amazon Bedrock AgentCore': {},
+          Vercel: {},
+          'Microsoft Advertising': {},
+        },
+      },
       'DomainMate': {
         // tagline:
         description: "smart, linguistic and creative domain name generation and prices comparison.",
@@ -553,6 +571,8 @@ export class WorkOrganisationsAndProjectsData {
           LangGraph: {},
           LangChain: {},
           "Amazon Bedrock": {},
+          "Amazon Bedrock Agents": {},
+          "Prompt Engineering": {},
           OpenAI: {},
         }
       },
