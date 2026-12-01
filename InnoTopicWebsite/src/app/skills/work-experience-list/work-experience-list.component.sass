@@ -18,6 +18,13 @@ p
   margin-block-end: 0.5em
   text-transform: uppercase
 
+// Gap between tags in every layout: Angular drops the whitespace between @for items, so without
+// this each tag's logo butts against the previous tag's name. (grouped-inline refines it below.)
+app-topic-skill
+  display: inline-block
+  margin: 0.15rem 0.75rem 0.15rem 0
+  vertical-align: middle
+
 p, span
   display: block
   margin-left: -5px
@@ -27,8 +34,18 @@ p, span
 
 section
   display: flex
-  align-items: flex-start
+  // Baseline, so the bold label lines up with the first row of tags rather than sitting low.
+  align-items: baseline
   margin-left: 15px
+  // The label's own gap; the tags' -5px pull would otherwise land the first logo on the label.
+  & > p
+    margin-right: 0.75rem
+    // The tags are vertical-align: middle inline-blocks, so their text rides ~1.5px below the
+    // line's baseline; drop the label to match (measured).
+    position: relative
+    top: 0.1rem
+  & > span
+    margin-left: 0
   @media screen and (max-width: $break-medium)
     // flex-direction: column
     display: block
