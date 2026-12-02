@@ -20,6 +20,8 @@ We want features that Firestore offers, but I found Firestore to be expensive an
 
 We don't silently ignore errors. But if there are multiple instances of same error - we don't spam the user but report the error asynchronously, e.g. via toast, not errorAlert. Or first errorAlert, then just error log.
 
+A node (item) can have multiple parents - the item graph is a DAG, not a strict tree. Never assume a single parent (e.g. `parentIds[0]`, "the" parent, one path to the root, one ancestor chain): per-parent data (like order) is keyed by parent id (`inclusionsByParentId`), moving/indenting/removing acts on one specific parent inclusion, and deleting from one parent must not delete the item from its other parents. The same item can therefore appear in several places in a tree/list view - dedupe, count and cache by item id, not by rendered position.
+
 We want the IndexedDb to such a level of fidelity, to be able to recover from it in case server fails, even if server database is lost/corrupted (don't implement that yet, but keep as a possibility).
 
 === Future / considerations
