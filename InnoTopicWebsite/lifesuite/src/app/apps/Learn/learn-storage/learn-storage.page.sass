@@ -1,0 +1,40 @@
+.summary
+  display: flex
+  flex-direction: column
+  align-items: flex-start
+  gap: var(--space-2)
+  padding: var(--space-2) var(--space-3)
+
+.status
+  color: var(--ion-text-color)
+
+.error
+  color: var(--ion-color-danger)
+  font-size: 0.85em
+
+.rows
+  display: flex
+  flex-direction: column
+
+.row
+  display: grid
+  grid-template-columns: 5rem 6rem minmax(0, 1fr) auto
+  align-items: center
+  gap: var(--space-2)
+  min-height: 2.25rem
+  padding: var(--space-1) var(--space-3)
+  border-bottom: 1px solid var(--ion-border-color, rgba(0, 0, 0, 0.1))
+
+.size
+  font-variant-numeric: tabular-nums
+  text-align: right
+
+.images
+  color: var(--ion-color-step-600)
+  font-size: 0.85em
+
+.preview
+  color: var(--ion-text-color)
+  overflow: hidden
+  text-overflow: ellipsis
+  white-space: nowrap

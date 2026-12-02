@@ -12,6 +12,7 @@ export default defineConfig({
       'src/app/libs/AppFedSharedBrowser/odm-browser/**/*.spec.ts',
       'src/app/libs/AppFedSharedFanout/odm-fanout/**/*.spec.ts',
       'src/app/libs/AppFedShared/odm/blob-sync.service.spec.ts',
+      'src/app/libs/AppFedSharedSupabase/item-images/item-images.spec.ts',
       // Was never actually wired in before (orphaned, silently not running) - found while adding
       // reorder/indent tests here (GH #89 unify-the-tree-worlds effort).
       'src/app/libs/AppFedShared/odm/OdmItem$2.spec.ts',

@@ -75,6 +75,11 @@ const routes: Routes = [
     title: 'AI Chat',
     loadComponent: () => import('./apps/Learn/learn-ai-chat/learn-ai-chat.page').then(m => m.LearnAiChatPage),
   },
+  {
+    path: 'learn/storage',
+    title: 'Learn item sizes',
+    loadComponent: () => import('./apps/Learn/learn-storage/learn-storage.page').then(m => m.LearnStoragePage),
+  },
   { path: 'learn',
     title: 'Learn',
     loadChildren: () => import('./apps/Learn/search-or-add-learnable-item/search-or-add-learnable-item.module').then(m => m.SearchOrAddLearnableItemPageModule),

@@ -1,0 +1,46 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button mode="md" [defaultHref]="'/learn'" />
+    </ion-buttons>
+    <ion-title>Learn item sizes</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  <div class="summary">
+    <div>
+      {{ totalItems | number }} items, ~{{ totalBytes / 1048576 | number:'1.1-1' }} MB total.
+      {{ itemsWithImages.length | number }} contain inline base64 images
+      (~{{ embeddedImagesBytes / 1048576 | number:'1.1-1' }} MB).
+    </div>
+    <ion-button size="small" [disabled]="running || !itemsWithImages.length" (click)="moveAll()">
+      Move all inline images to storage ({{ itemsWithImages.length }} items)
+    </ion-button>
+    @if (status) {
+      <div class="status">{{ status }}</div>
+    }
+    @for (error of errors; track $index) {
+      <div class="error">{{ error }}</div>
+    }
+  </div>
+
+  <div class="rows">
+    @for (row of rows; track row.id) {
+      <div class="row">
+        <span class="size">{{ row.approxBytes / 1024 | number:'1.0-0' }} KB</span>
+        <span class="images">
+          @if (row.embeddedImagesCount) {
+            {{ row.embeddedImagesCount }} inline img
+          }
+        </span>
+        <a class="preview" [routerLink]="['/learn/item', row.id]">{{ row.preview || row.id }}</a>
+        @if (row.embeddedImagesCount) {
+          <ion-button size="small" fill="outline" [disabled]="running || isMoving(row)" (click)="moveOne(row)">
+            Move
+          </ion-button>
+        }
+      </div>
+    }
+  </div>
+</ion-content>

@@ -4,7 +4,8 @@ import {LearnItem, LearnItemId} from '../models/LearnItem'
 import {OdmItem$2, OdmItem$2CtorOpts} from '../../../libs/AppFedShared/odm/OdmItem$2'
 import {OdmItemId} from '../../../libs/AppFedShared/odm/OdmItemId'
 import {LearnItem$} from '../models/LearnItem$'
-import {MigrateImgBase64Service} from './migrate-img-base64'
+import {debounceTime} from 'rxjs/operators'
+import {ItemImagesOfflineCacheService} from '../../../libs/AppFedSharedSupabase/item-images/item-images-offline-cache.service'
 
 @Injectable({
   providedIn: 'root'
@@ -18,13 +19,19 @@ export class LearnItemItemsService extends OdmService2<
 
   constructor(
     injector: Injector,
-    // public migrate: MigrateImgBase64Service,
   ) {
     super(
       injector,
       'LearnItem'
     )
-    // this.migrate.processLearnItems()
+
+    // Pull every Storage-hosted image referenced by any loaded item into the offline cache, so it
+    // renders offline even if never opened on this device. Debounced: localItems$ re-emits on
+    // every local patch, and the scan only needs to catch up once things settle.
+    const itemImagesOfflineCache = injector.get(ItemImagesOfflineCacheService)
+    this.localItems$.pipe(debounceTime(2000)).subscribe(item$s => {
+      itemImagesOfflineCache.prefetchFromItems(item$s.map(item$ => item$.currentVal))
+    })
 
 
     // console.log(`this.odmCollectionBackend`, this.odmCollectionBackend)
