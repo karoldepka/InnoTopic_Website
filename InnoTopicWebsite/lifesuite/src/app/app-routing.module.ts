@@ -81,7 +81,7 @@ const routes: Routes = [
     loadComponent: () => import('./apps/Learn/learn-storage/learn-storage.page').then(m => m.LearnStoragePage),
   },
   { path: 'learn',
-    title: 'Learn',
+    title: 'Learn & Do',
     loadChildren: () => import('./apps/Learn/search-or-add-learnable-item/search-or-add-learnable-item.module').then(m => m.SearchOrAddLearnableItemPageModule),
     data: { shouldReuse: true },
   },
