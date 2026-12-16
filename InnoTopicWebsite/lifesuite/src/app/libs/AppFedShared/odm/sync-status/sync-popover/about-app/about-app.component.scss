@@ -9,6 +9,17 @@
   font-weight: 600;
 }
 
+.recent-commits__branch {
+  display: inline-block;
+  margin-inline-start: var(--space-1);
+  padding: var(--space-0-5) var(--space-2);
+  border: 1px solid var(--ion-color-step-350);
+  border-radius: 999px;
+  color: var(--ion-text-color);
+  font-weight: 400;
+  overflow-wrap: anywhere;
+}
+
 .recent-commits__filter {
   display: grid;
   gap: 4px;
