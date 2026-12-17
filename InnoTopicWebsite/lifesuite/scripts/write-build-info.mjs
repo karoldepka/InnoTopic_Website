@@ -1,5 +1,7 @@
+import { mkdtempSync, rmSync } from 'node:fs';
 import { writeFile } from 'node:fs/promises';
-import { dirname, resolve } from 'node:path';
+import { tmpdir } from 'node:os';
+import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { execFileSync } from 'node:child_process';
 
@@ -11,41 +13,82 @@ const commit = fullCommit ? fullCommit.slice(0, 8) : 'local';
 const gitCommit = fullCommit || 'HEAD';
 const recentCommitsLimit = 100;
 
-/** Vercel checkouts may contain only the most recent few commits. Deepen that checkout so the
- * in-app history can consistently show its advertised 100 entries. If Git access is unavailable,
- * retain the checkout's existing history rather than failing the whole build. */
-function ensureRecentGitHistory() {
+/** Directory that git history is read from; replaced by a temporary repo when the checkout has none. */
+let historyDir = repoRoot;
+let temporaryHistoryDir;
+
+function availableCommitCount(cwd) {
   try {
-    const availableCount = Number(execFileSync('git', ['rev-list', '--count', gitCommit], {
-      cwd: repoRoot,
+    return Number(execFileSync('git', ['rev-list', '--count', gitCommit], {
+      cwd,
       encoding: 'utf8',
       stdio: ['ignore', 'pipe', 'ignore'],
     }).trim());
-    if (availableCount < recentCommitsLimit) {
-      execFileSync('git', ['fetch', '--quiet', `--deepen=${recentCommitsLimit}`, 'origin', gitCommit], {
-        cwd: repoRoot,
-        stdio: 'ignore',
-      });
-    }
   } catch {
-    // The current checkout remains a useful fallback for local/offline builds.
+    return 0;
   }
 }
 
-function gitShow(format) {
+function fetchHistory(cwd, args) {
+  execFileSync('git', ['fetch', '--quiet', ...args], {
+    cwd,
+    stdio: ['ignore', 'ignore', 'pipe'],
+    timeout: 60_000,
+    // Fail instead of waiting for credentials.
+    env: { ...process.env, GIT_TERMINAL_PROMPT: '0' },
+  });
+}
+
+/** Vercel builds may run on a shallow checkout, or on one without any `.git` directory at all.
+ * Deepen the checkout when possible; otherwise fetch just the commit objects (no files) from the
+ * public GitHub repo into a temporary repo. Failures only warn, so they never fail the build. */
+function ensureRecentGitHistory() {
+  const localCount = availableCommitCount(repoRoot);
+  if (localCount >= recentCommitsLimit) {
+    return;
+  }
+  if (localCount > 0) {
+    try {
+      fetchHistory(repoRoot, [`--deepen=${recentCommitsLimit}`, 'origin', gitCommit]);
+    } catch (error) {
+      console.warn(`[build-info] Could not deepen git history: ${error.message}`);
+    }
+    if (availableCommitCount(repoRoot) >= recentCommitsLimit) {
+      return;
+    }
+  }
+
+  const { VERCEL_GIT_PROVIDER, VERCEL_GIT_REPO_OWNER, VERCEL_GIT_REPO_SLUG } = process.env;
+  if (VERCEL_GIT_PROVIDER !== 'github' || !VERCEL_GIT_REPO_OWNER || !VERCEL_GIT_REPO_SLUG || !fullCommit) {
+    return;
+  }
+  try {
+    temporaryHistoryDir = mkdtempSync(join(tmpdir(), 'build-info-'));
+    execFileSync('git', ['init', '--quiet', '--bare'], { cwd: temporaryHistoryDir, stdio: 'ignore' });
+    fetchHistory(temporaryHistoryDir, [
+      `--depth=${recentCommitsLimit}`,
+      '--filter=tree:0',
+      `https://github.com/${VERCEL_GIT_REPO_OWNER}/${VERCEL_GIT_REPO_SLUG}.git`,
+      fullCommit,
+    ]);
+    historyDir = temporaryHistoryDir;
+  } catch (error) {
+    console.warn(`[build-info] Could not fetch git history from GitHub: ${error.message}`);
+  }
+}
+
+function gitShow(format, fallback) {
   try {
     return execFileSync('git', ['show', '-s', `--format=${format}`, gitCommit], {
-      cwd: repoRoot,
+      cwd: historyDir,
       encoding: 'utf8',
       stdio: ['ignore', 'pipe', 'ignore'],
     }).trim();
   } catch {
-    return 'unknown';
+    return fallback?.trim() || 'unknown';
   }
 }
 
-const commitAuthor = gitShow('%an');
-const commitMessage = gitShow('%s');
 const builtAt = new Date().toISOString();
 
 function recentGitCommits(limit = recentCommitsLimit) {
@@ -54,7 +97,7 @@ function recentGitCommits(limit = recentCommitsLimit) {
       'git',
       ['log', gitCommit, `--max-count=${limit}`, '--format=%H%x1f%h%x1f%an%x1f%aI%x1f%s%x1e'],
       {
-        cwd: repoRoot,
+        cwd: historyDir,
         encoding: 'utf8',
         stdio: ['ignore', 'pipe', 'ignore'],
       },
@@ -79,7 +122,13 @@ function recentGitCommits(limit = recentCommitsLimit) {
 }
 
 ensureRecentGitHistory();
+const commitAuthor = gitShow('%an', process.env.VERCEL_GIT_COMMIT_AUTHOR_NAME);
+const commitMessage = gitShow('%s', process.env.VERCEL_GIT_COMMIT_MESSAGE?.split('\n')[0]);
 const recentCommits = recentGitCommits();
+if (temporaryHistoryDir) {
+  rmSync(temporaryHistoryDir, { recursive: true, force: true });
+}
+console.log(`[build-info] ${branch} @ ${commit}, ${recentCommits.length} recent commits`);
 
 const targetFile = resolve(repoRoot, 'src/environments/build-info.ts');
 
