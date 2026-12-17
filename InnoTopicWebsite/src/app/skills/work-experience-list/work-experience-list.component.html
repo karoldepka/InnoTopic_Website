@@ -5,13 +5,13 @@
         [tId]="experienceItem.topicId"
         [skillLevels]="experienceItem?.skillLevels"
         [showLogo]="showIcons"
-        [inline]="flagsService.workProjectSkillsLayout() === 'grouped-inline'"
+        [inline]="layout === 'grouped-inline'"
       />
     }
   }
 </ng-template>
 
-@switch (flagsService.workProjectSkillsLayout()) {
+@switch (layout) {
   @case ('flat') {
     <span class="flat-topic-tags">
       @for (exp of experienceArr; track exp.topicId) {

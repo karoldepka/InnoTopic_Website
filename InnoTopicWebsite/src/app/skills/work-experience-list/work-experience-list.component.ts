@@ -14,7 +14,7 @@ import {
 } from '../../utils/dictionary-utils';
 
 import { groupByKeepingOrder } from '../../utils/utils';
-import { FeatureFlagsService } from '../../shared/feature-flags/feature-flags.service';
+import { FeatureFlagsService, WorkProjectSkillsLayout } from '../../shared/feature-flags/feature-flags.service';
 
 @Component({
   selector: 'app-work-experience-list',
@@ -30,6 +30,13 @@ export class WorkExperienceListComponent implements OnInit {
   @Input() experienceByName!: any
 
   @Input() showIcons!: boolean
+
+  /** Overrides the "Work projects: skills layout" setting. */
+  @Input() fixedLayout?: WorkProjectSkillsLayout
+
+  protected get layout(): WorkProjectSkillsLayout {
+    return this.fixedLayout ?? this.flagsService.workProjectSkillsLayout()
+  }
 
   experienceArr!: any
 
