@@ -2,7 +2,7 @@ import {
   AfterViewInit,
   ChangeDetectionStrategy,
   ChangeDetectorRef,
-  Component, Injector,
+  Component, ElementRef, Injector,
   Input,
   OnDestroy,
   OnInit,
@@ -112,6 +112,14 @@ export class NodeContentComponent implements OnInit, AfterViewInit, OnDestroy, I
 
   isDestroyed = false
 
+  private elementRef: ElementRef<HTMLElement> = this.injector.get(ElementRef)
+
+  private isPointerDown = false
+
+  private isScrollPendingPointerUp = false
+
+  private isFocusLostWithWindow = false
+
   /** `patchThrottled()` emits the item's data stream synchronously. Without this guard, typing
    * in a title immediately makes this component re-run all of its cells and `detectChanges()`;
    * the editor already owns the just-entered DOM value, so that echo is redundant. */
@@ -203,6 +211,7 @@ export class NodeContentComponent implements OnInit, AfterViewInit, OnDestroy, I
 
   ngAfterViewInit(): void {
     this.applyItemDataValuesToViews(true /* force = true */)
+    this.initScrollIntoViewOnFocus()
 
     // focus if expecting to focus
     // this.focus()
@@ -328,9 +337,57 @@ export class NodeContentComponent implements OnInit, AfterViewInit, OnDestroy, I
   }
 
   focus(column?: OryColumn | nullish, options?: NodeFocusOptions | nullish) {
+    this.scrollIntoView() // explicitly, because a node that stays focused while being reordered gets no focusin
     let cellComponentToFocus = this.getCellComponentByColumnOrDefault(column)
     if ( cellComponentToFocus ) {
       cellComponentToFocus.focus(options)
+    }
+  }
+
+  /** Covers every way of focusing a node (click, arrows, Tab, TinyMCE's own delayed focus()).
+   *
+   * Uses capture listeners, to scroll before TinyMCE reacts to the same event: it positions its
+   * floating toolbar on focus, and doesn't move it when the tree scrolls later. */
+  private initScrollIntoViewOnFocus() {
+    const element = this.elementRef.nativeElement
+    element.addEventListener('pointerdown', () => {
+      this.isPointerDown = true
+      this.isScrollPendingPointerUp = false
+      const onPointerEnd = (event: Event) => {
+        this.isPointerDown = false
+        if ( this.isScrollPendingPointerUp && event.type === 'pointerup' ) {
+          this.scrollIntoView()
+        }
+        window.removeEventListener('pointerup', onPointerEnd, true)
+        window.removeEventListener('pointercancel', onPointerEnd, true)
+      }
+      window.addEventListener('pointerup', onPointerEnd, true)
+      window.addEventListener('pointercancel', onPointerEnd, true)
+    }, true)
+    element.addEventListener('focusout', () => {
+      this.isFocusLostWithWindow = ! document.hasFocus()
+    }, true)
+    element.addEventListener('focusin', event => {
+      // Coming back to the browser window is not a change of focus; the user might have scrolled away
+      const isWindowRefocus = this.isFocusLostWithWindow
+      this.isFocusLostWithWindow = false
+      if ( isWindowRefocus || element.contains(event.relatedTarget as Node | null) ) {
+        return
+      }
+      if ( this.isPointerDown ) {
+        // Scrolling with the button still pressed would select the text moving under the pointer
+        this.isScrollPendingPointerUp = true
+      } else {
+        this.scrollIntoView()
+      }
+    }, true)
+  }
+
+  private scrollIntoView() {
+    // The host itself is display: inline, so it has no useful size of its own
+    const row = this.elementRef.nativeElement.querySelector('.node-content-container')
+    if ( row && ! this.isDestroyed ) {
+      this.treeHost.scrollRowIntoView(row)
     }
   }
 

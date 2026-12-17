@@ -1,6 +1,8 @@
 import {
   Component,
+  ElementRef,
   OnInit,
+  ViewChild,
   ChangeDetectionStrategy
 } from '@angular/core';
 import { TreeDragDropService } from 'primeng/api'
@@ -23,6 +25,7 @@ import { NgIf } from '@angular/common';
 import { PrimeNgTreeComponent } from '../../tree-primeng/prime-ng-tree/prime-ng-tree.component';
 import { NestedTreeComponent } from '../../tree-nested/nested-tree/nested-tree.component';
 import { IonicModule } from '@ionic/angular';
+import { scrollWholeElementIntoView } from '../../../../libs/AppFedShared/utils/scroll-utils'
 import { date as toDate } from '../../time-tracking/time-tracking.service'
 
 
@@ -36,6 +39,9 @@ import { date as toDate } from '../../time-tracking/time-tracking.service'
 export class TreeHostComponent implements OnInit {
 
   treeModel: TreeModel<TreeTableNodeContent>// = new TreeModel(this.treeService2)
+
+  @ViewChild(ToolbarComponent, {read: ElementRef})
+  private toolbarRef?: ElementRef<HTMLElement>
 
   showTree = false
 
@@ -284,6 +290,14 @@ export class TreeHostComponent implements OnInit {
       if ( component ) {
         component.focus(column, options)
       }
+    })
+  }
+
+  /** Leaves 1em around the row, and keeps it clear of the sticky toolbar that overlays the tree. */
+  scrollRowIntoView(row: Element) {
+    scrollWholeElementIntoView(row, {
+      margin: parseFloat(getComputedStyle(row).fontSize),
+      coveredTop: this.toolbarRef?.nativeElement.getBoundingClientRect().height ?? 0,
     })
   }
 
