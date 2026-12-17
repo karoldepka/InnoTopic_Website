@@ -13,7 +13,7 @@
 
 @switch (flagsService.workProjectSkillsLayout()) {
   @case ('flat') {
-    <span>
+    <span class="flat-topic-tags">
       @for (exp of experienceArr; track exp.topicId) {
         <app-topic-skill
           [tId]="exp.topicId"

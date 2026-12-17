@@ -27,9 +27,9 @@
         } @else {
           <label class="feature-flag-control">
             <span class="feature-flag-label">{{ flag.label }}</span>
-            <select [value]="flag.signal()" (change)="flagsService.setValue(flag, $any($event.target).value)">
+            <select (change)="flagsService.setValue(flag, $any($event.target).value)">
               @for (option of flag.options; track option.value) {
-                <option [value]="option.value">{{ option.label }}</option>
+                <option [value]="option.value" [selected]="option.value === flag.signal()">{{ option.label }}</option>
               }
             </select>
           </label>

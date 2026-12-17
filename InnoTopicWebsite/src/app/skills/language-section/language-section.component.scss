@@ -1,7 +1,12 @@
+@use '../../../shared' as *;
+
 .language {
   font-weight: bold;
-  height: 40px;
-  display: flex;
+  min-height: 40px;
+  display: grid;
+  // Fixed flag and name columns, so they line up from row to row; the level takes the rest.
+  grid-template-columns: 128px 110px minmax(0, 1fr);
+  column-gap: 1rem;
   align-items: center;
   margin: 10px 4px;
   padding: 4px 0;
@@ -13,35 +18,33 @@
     box-shadow: -5px 5px 15px rgba(0, 0, 0, 0.1), 5px -5px 15px rgba(255, 255, 255, 0.8);
   }
 
-  & > * {
-    flex: none;
-  }
-
-  .app-flags {
-    display: inline-block;
-    width: 128px;
-  }
-
-  span {
-    word-break: break-word;
-    width: calc(100% - 128px - 110px - 1rem);
-  }
-
   label {
     text-transform: uppercase;
-    width: 110px; // FIXME CSS Grid
     // font-weight: normal
     color: var(--ion-color-secondary); // mat-color($light-accent,900)
-    margin-right: 1rem;
     //&::after {
     //  content: ":"
     //}
   }
 
+  // On phones the level goes under the name, beside the flags.
+  @media screen and (max-width: $break-small) {
+    grid-template-columns: 128px minmax(0, 1fr);
+    margin: 4px;
+
+    .app-flags {
+      grid-row: span 2;
+    }
+  }
 }
 
 .languages-grid {
   display: grid;
-  grid-template-columns: repeat(2, 1fr); // Creates two columns with equal width
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 2px;
+
+  // Two columns would leave too little room for the level.
+  @media screen and (max-width: $break-medium) {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }

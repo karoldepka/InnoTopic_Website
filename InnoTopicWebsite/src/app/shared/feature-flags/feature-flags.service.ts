@@ -55,7 +55,7 @@ export class FeatureFlagsService {
   readonly dynamicLogoColorization = signal(loadBooleanFlag('dynamicLogoColorization', true));
   readonly logoHoverFadeMs = signal<LogoHoverFadeMs>(loadStringFlag('logoHoverFadeMs', '250'));
   readonly workProjectSkillsLayout = signal<WorkProjectSkillsLayout>(
-    loadStringFlag('workProjectSkillsLayout', 'grouped-inline'));
+    loadStringFlag('workProjectSkillsLayout', 'flat'));
 
   readonly flags: FeatureFlagDef[] = [
     {
@@ -95,7 +95,7 @@ export class FeatureFlagsService {
       options: [
         { value: 'grouped', label: 'Grouped (block headers)' },
         { value: 'grouped-inline', label: 'Grouped (inline labels)' },
-        { value: 'flat', label: 'Flat (no grouping)' },
+        { value: 'flat', label: 'Flat (by category, no labels)' },
       ],
     },
   ];

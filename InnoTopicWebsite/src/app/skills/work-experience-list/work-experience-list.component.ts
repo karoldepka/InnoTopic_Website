@@ -44,18 +44,28 @@ export class WorkExperienceListComponent implements OnInit {
 
   ngOnInit() {
     // console.log('this.experience', this.experienceByName)
-    this.experienceArr = getDictionaryValuesAsArray(this.experienceByName).map((exp: any) => {
+    const experienceArr = getDictionaryValuesAsArray(this.experienceByName).map((exp: any) => {
       // console.log('this.experience exp', exp)
       exp.topic = this.topicsService.getTopicById(exp.topicId)
       exp.category = exp.topic.category
       return exp
     })
-    const experienceByCategory = groupByKeepingOrder(this.experienceArr, 'category');
+    this.experienceArr = this.inCategoryOrder(experienceArr)
+    const experienceByCategory = groupByKeepingOrder(experienceArr, 'category');
     this.byCategory = getDictionaryValuesAsArray(
       setIdsFromKeys(experienceByCategory)
     ) // .sortBy(group => this.experience.indexOf(group[0]))
     this.experienceByCategory = experienceByCategory // .sortBy(group => this.experience.indexOf(group[0]))
     // console.log('this.byCategory', this.byCategory)
+  }
+
+  /** The flat layout's order: the same as the grouped layouts', then any topic without a category. */
+  private inCategoryOrder(experienceArr: any[]) {
+    const categorized = topicCategoriesArray
+      .flatMap(category => category.topicsArray)
+      .map(topic => this.experienceByName?.[topic.name])
+      .filter(exp => exp)
+    return [...new Set([...categorized, ...experienceArr])]
   }
 
   categoryTitle(key: string) {
