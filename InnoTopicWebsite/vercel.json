@@ -1,6 +1,6 @@
 {
-  "installCommand": "npm install --legacy-peer-deps",
-  "buildCommand": "npm run build",
+  "installCommand": "pnpm install --frozen-lockfile",
+  "buildCommand": "pnpm --filter \"./packages/*\" build && pnpm build",
   "outputDirectory": "www",
   "rewrites": [
     { "source": "/(.*)", "destination": "/index.html" }
