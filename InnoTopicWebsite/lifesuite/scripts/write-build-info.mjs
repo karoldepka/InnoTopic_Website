@@ -140,7 +140,7 @@ await writeFile(
   commitAuthor: ${JSON.stringify(commitAuthor)},
   commitMessage: ${JSON.stringify(commitMessage)},
   builtAt: ${JSON.stringify(builtAt)},
-  recentCommits: ${JSON.stringify(recentCommits, null, 2)},
+  recentCommits: ${JSON.stringify(recentCommits, null, 2)} as { hash: string; shortHash: string; author: string; committedAt: string; message: string }[],
 };
 `,
 );
