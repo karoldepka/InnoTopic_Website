@@ -48,6 +48,7 @@ export class ToolbarComponent extends BaseComponent implements OnInit {
       event: $event,
       translucent: true,
       mode: 'ios',
+      cssClass: 'tree-settings-popover',
       componentProps: {
         treeHost: this.treeHost,
       }

@@ -1,5 +1,6 @@
 <ion-content>
   <div
+    class="settings"
     [formGroup]=formGroup
     style="opacity: 50%; /*z-index: 99999*/"
   >
@@ -23,14 +24,13 @@
              [formControl]="controls.showAggregateValues"
       >
       Aggregate Values
+    </label>
 
-      <label class="checkbox" >
-        <input type="checkbox"
-               [formControl]="controls.showMissingValuesCount"
-        >
-        Missing Values Count
-      </label>
-
+    <label class="checkbox nested" >
+      <input type="checkbox"
+             [formControl]="controls.showMissingValuesCount"
+      >
+      Missing Values Count
     </label>
 
     <label class="checkbox" >
@@ -61,7 +61,7 @@
       Voice Memo Playback in Tree Rows
     </label>
 
-    Items: {{treeHost.treeModel.mapItemIdToNodes.keyCount}}
+    <div>Items: {{treeHost.treeModel.mapItemIdToNodes.keyCount}}</div>
 
     <div *ngIf="debugService.isDebug$ | async" class="backfill-section">
       <ng-container *ngIf="(backfillService.progress$ | async) as progress; else noProgress">

@@ -509,6 +509,11 @@ ion-button.button-clear:not([color]):not(.action-icon):not(.action-color) {
   }
 }
 
+// The tree toolbar's settings (cog) popover: wide enough for each checkbox label to stay on one line.
+.tree-settings-popover {
+  --width: min(90vw, 22rem);
+}
+
 // GH #5: ion-select popovers default to Ionic's content-based auto width, which is too narrow
 // for options with longer text (e.g. the transcription mode/language pickers - option text like
 // "Browser (Web Speech API) - live, free, needs internet" was getting ellipsis-truncated both in
